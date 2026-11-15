@@ -23,6 +23,7 @@ const blogRoutes = require("./routes/blog");
 const uploadRoutes = require("./routes/upload");
 const clientLogosRoutes = require("./routes/clientLogos");
 const siteSettingsRoutes = require("./routes/siteSettings");
+const careerApplicationsRoutes = require("./routes/careerApplications");
 
 // HRM module (merged) — everything under /api/v1
 const hrmRoutes = require("./hrm/routes/api");
@@ -733,6 +734,9 @@ app.use("/api/client-logos", clientLogosRoutes);
 
 // Site-wide settings (logo, favicon, contact info, social links)
 app.use("/api/site-settings", siteSettingsRoutes);
+
+// Career applications are stored in MongoDB; CV files use authenticated Cloudinary storage.
+app.use("/api/career-applications", careerApplicationsRoutes);
 
 // ============================================
 // HRM API Routes (merged HRM system)
