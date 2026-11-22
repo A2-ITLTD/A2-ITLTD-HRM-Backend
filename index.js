@@ -17,6 +17,7 @@ const portfolioCategoriesRoutes = require("./routes/portfolioCategories");
 const promotionalProjectsRoutes = require("./routes/promotionalProjects");
 const promotionalProjectCategoriesRoutes = require("./routes/promotionalProjectCategories");
 const promotionalPackagesRoutes = require("./routes/promotionalPackages");
+const solutionsRoutes = require("./routes/solutions");
 const employeesRoutes = require("./routes/employees");
 const rolesRoutes = require("./routes/roles");
 const blogRoutes = require("./routes/blog");
@@ -719,6 +720,7 @@ app.use(
   promotionalProjectCategoriesRoutes,
 );
 app.use("/api/promotional-packages", promotionalPackagesRoutes);
+app.use("/api/solutions", solutionsRoutes);
 
 // Employee routes (public + admin)
 app.use("/api/employees", employeesRoutes);
