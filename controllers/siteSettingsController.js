@@ -27,9 +27,7 @@ const updateSiteSettings = async (req, res) => {
 
     const {
       siteName,
-      tagline,
       description,
-      siteUrl,
       logo,
       logoPublicId,
       favicon,
@@ -43,9 +41,7 @@ const updateSiteSettings = async (req, res) => {
     } = req.body;
 
     if (siteName !== undefined) settings.siteName = siteName;
-    if (tagline !== undefined) settings.tagline = tagline;
     if (description !== undefined) settings.description = description;
-    if (siteUrl !== undefined) settings.siteUrl = siteUrl;
     if (logo !== undefined) settings.logo = logo;
     if (logoPublicId !== undefined) settings.logoPublicId = logoPublicId;
     if (favicon !== undefined) settings.favicon = favicon;
@@ -54,10 +50,26 @@ const updateSiteSettings = async (req, res) => {
     if (email !== undefined) settings.email = email;
     if (phone !== undefined) settings.phone = phone;
     if (address !== undefined) settings.address = address;
-    if (latitude !== undefined && latitude !== "")
-      settings.latitude = Number(latitude);
-    if (longitude !== undefined && longitude !== "")
-      settings.longitude = Number(longitude);
+    if (latitude !== undefined && latitude !== "") {
+      const value = Number(latitude);
+      if (!Number.isFinite(value) || value < -90 || value > 90) {
+        return res.status(400).json({
+          success: false,
+          message: "Latitude must be between -90 and 90",
+        });
+      }
+      settings.latitude = value;
+    }
+    if (longitude !== undefined && longitude !== "") {
+      const value = Number(longitude);
+      if (!Number.isFinite(value) || value < -180 || value > 180) {
+        return res.status(400).json({
+          success: false,
+          message: "Longitude must be between -180 and 180",
+        });
+      }
+      settings.longitude = value;
+    }
 
     if (social && typeof social === "object") {
       settings.social = {

@@ -23,6 +23,7 @@ const rolesRoutes = require("./routes/roles");
 const blogRoutes = require("./routes/blog");
 const uploadRoutes = require("./routes/upload");
 const clientLogosRoutes = require("./routes/clientLogos");
+const trackRecordsRoutes = require("./routes/trackRecords");
 const siteSettingsRoutes = require("./routes/siteSettings");
 const careerApplicationsRoutes = require("./routes/careerApplications");
 
@@ -733,6 +734,9 @@ app.use("/api/upload", uploadRoutes);
 
 // Client showcase logo routes
 app.use("/api/client-logos", clientLogosRoutes);
+
+// Editable company track records shown across public pages
+app.use("/api/track-records", trackRecordsRoutes);
 
 // Site-wide settings (logo, favicon, contact info, social links)
 app.use("/api/site-settings", siteSettingsRoutes);

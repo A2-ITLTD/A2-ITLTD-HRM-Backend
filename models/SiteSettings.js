@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
  * Site-wide settings (a single "singleton" document).
  *
  * Holds the website identity/contact info that used to be hard-coded across
- * the frontend (logo, favicon, site name/url, contact email/phone, address,
+ * the frontend (logo, favicon, site name, contact email/phone, address,
  * social links). The public site reads these from GET /api/site-settings and
  * admins edit them from the dashboard "Website Info" page.
  */
@@ -12,13 +12,11 @@ const siteSettingsSchema = new mongoose.Schema(
   {
     // Identity
     siteName: { type: String, trim: true, default: "A2IT Ltd" },
-    tagline: { type: String, trim: true, default: "Build Your Dreams" },
     description: {
       type: String,
       trim: true,
       default: "Transforming ideas into digital reality.",
     },
-    siteUrl: { type: String, trim: true, default: "https://a2itltd.com" },
 
     // Branding assets (Cloudinary URLs)
     logo: { type: String, trim: true, default: "" },

@@ -10,6 +10,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "diagnose:mongodb": "node scripts/diagnoseMongo.js",
     "seed": "node scripts/seed.js",
+    "seed:track-records": "node scripts/seedTrackRecords.js",
     "seed:portfolio": "node scripts/seedPortfolioFromFrontend.js",
     "seed:hrm-admin": "node hrm/seed/adminSeed.js",
     "migrate:hrm": "node scripts/migrate-hrm-data.js",
