@@ -22,6 +22,7 @@ const employeesRoutes = require("./routes/employees");
 const rolesRoutes = require("./routes/roles");
 const blogRoutes = require("./routes/blog");
 const uploadRoutes = require("./routes/upload");
+const galleryRoutes = require("./routes/gallery");
 const clientLogosRoutes = require("./routes/clientLogos");
 const trackRecordsRoutes = require("./routes/trackRecords");
 const siteSettingsRoutes = require("./routes/siteSettings");
@@ -731,6 +732,9 @@ app.use("/api/roles", rolesRoutes);
 
 // Upload routes (auth)
 app.use("/api/upload", uploadRoutes);
+
+// Company gallery ordering (admin write, authenticated read)
+app.use("/api/gallery", galleryRoutes);
 
 // Client showcase logo routes
 app.use("/api/client-logos", clientLogosRoutes);

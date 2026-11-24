@@ -1,10 +1,12 @@
 const ServiceCategory = require("../models/ServiceCategory");
+const Service = require("../models/Service");
 
 const DEFAULT_CATEGORIES = [
   { name: "development", displayName: "Development" },
-  { name: "ecommerce", displayName: "E-Commerce" },
+  { name: "ecommerce", displayName: "eCommerce" },
   { name: "marketing", displayName: "Marketing" },
   { name: "design", displayName: "Design" },
+  { name: "systems", displayName: "Systems" },
 ];
 
 const normalizeCategory = (value) =>
@@ -99,6 +101,16 @@ const deleteServiceCategory = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Please provide a category name",
+      });
+    }
+
+    const assignedServices = await Service.countDocuments({
+      category: normalizedName,
+    });
+    if (assignedServices > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot delete this category. ${assignedServices} service(s) still use it.`,
       });
     }
 

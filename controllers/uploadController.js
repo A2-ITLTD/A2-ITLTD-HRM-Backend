@@ -1,5 +1,6 @@
 const cloudinary = require("cloudinary").v2;
 const multer = require("multer");
+const GalleryOrder = require("../models/GalleryOrder");
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -210,6 +211,28 @@ const listPublicGalleryResources = async (req, res) => {
       const aTime = new Date(a.created_at || 0).getTime();
       const bTime = new Date(b.created_at || 0).getTime();
       return bTime - aTime;
+    });
+
+    let orderMap = new Map();
+    try {
+      const orderDocs = await GalleryOrder.find().sort({ order: 1 }).lean();
+      orderMap = new Map(orderDocs.map((item) => [item.publicId, item.order]));
+    } catch (error) {
+      console.error("Error loading gallery order:", error);
+    }
+
+    resources.sort((a, b) => {
+      const aOrder = orderMap.has(a.public_id)
+        ? orderMap.get(a.public_id)
+        : Number.MAX_SAFE_INTEGER;
+      const bOrder = orderMap.has(b.public_id)
+        ? orderMap.get(b.public_id)
+        : Number.MAX_SAFE_INTEGER;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      return (
+        new Date(b.created_at || 0).getTime() -
+        new Date(a.created_at || 0).getTime()
+      );
     });
 
     return res.json({ success: true, resources });

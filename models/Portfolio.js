@@ -87,6 +87,35 @@ const portfolioSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    featuredOrder: {
+      type: Number,
+      default: 0,
+    },
+    homeImage: {
+      type: String,
+      default: "",
+    },
+    imageAlt: {
+      type: String,
+      default: "",
+    },
+    homeCategory: {
+      type: String,
+      default: "",
+    },
+    homeDetail: {
+      type: String,
+      default: "",
+    },
+    highlights: {
+      type: [
+        {
+          label: String,
+          value: String,
+        },
+      ],
+      default: [],
+    },
     isActive: {
       type: Boolean,
       default: true,
