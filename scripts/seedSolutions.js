@@ -2,9 +2,15 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const Solution = require("../models/Solution");
 
+const slugify = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 const solutions = [
-  { groupId: "digital-platforms", title: "Custom Web Development", description: "Websites and web applications shaped around your business.", icon: "Code2", path: "/services/design-development", order: 0 },
-  { groupId: "digital-platforms", title: "Software Development", description: "Purpose-built software for your products and workflows.", icon: "Layers", path: "/services/design-development", order: 1 },
+  { groupId: "digital-platforms", title: "Custom Web Development", description: "Websites and web applications shaped around your business.", icon: "Code2", path: "/contact?solution=custom-web-development", order: 0 },
+  { groupId: "digital-platforms", title: "Software Development", description: "Purpose-built software for your products and workflows.", icon: "Layers", path: "/contact?solution=software-development", order: 1 },
   { groupId: "digital-platforms", title: "Mobile Applications", description: "Mobile experiences for your customers and teams.", icon: "Smartphone", path: "/services/mobile-app", order: 2 },
   { groupId: "digital-platforms", title: "EdTech Platforms", description: "Digital learning experiences for education and training.", icon: "GraduationCap", path: "/contact?solution=edtech-platforms", order: 3 },
   { groupId: "commerce-marketplaces", title: "eCommerce Solutions", description: "Online stores designed to support your business growth.", icon: "ShoppingBag", path: "/services/e-commerce", order: 0 },
@@ -23,8 +29,7 @@ const seed = async () => {
   }
 
   await mongoose.connect(process.env.MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
+    dbName: process.env.MONGO_DB_NAME || "a2it-database",
   });
   console.log("MongoDB connected");
 
@@ -32,12 +37,17 @@ const seed = async () => {
   let updated = 0;
 
   for (const item of solutions) {
+    const payload = {
+      ...item,
+      key: item.key || slugify(item.title),
+      path: `/solutions/#${item.key || slugify(item.title)}`,
+    };
     const existing = await Solution.findOne({ groupId: item.groupId, title: item.title });
     if (existing) {
-      await Solution.updateOne({ _id: existing._id }, { $set: item });
+      await Solution.updateOne({ _id: existing._id }, { $set: payload });
       updated += 1;
     } else {
-      await Solution.create(item);
+      await Solution.create(payload);
       created += 1;
     }
   }

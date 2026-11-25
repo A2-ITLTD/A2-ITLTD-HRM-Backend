@@ -19,10 +19,10 @@ const ensureDefaultCategories = async () => {
 
   if (existing.length === 0) {
     await ServiceCategory.insertMany(DEFAULT_CATEGORIES);
-    return ServiceCategory.find({ isActive: true }).sort({ displayName: 1 });
+    return ServiceCategory.find({ isActive: true }).sort({ order: 1, displayName: 1 });
   }
 
-  return ServiceCategory.find({ isActive: true }).sort({ displayName: 1 });
+  return ServiceCategory.find({ isActive: true }).sort({ order: 1, displayName: 1 });
 };
 
 const getServiceCategories = async (req, res) => {
@@ -45,7 +45,7 @@ const getServiceCategories = async (req, res) => {
 
 const createServiceCategory = async (req, res) => {
   try {
-    const { name, displayName } = req.body;
+    const { name, displayName, order } = req.body;
     const normalizedName = normalizeCategory(name);
     const resolvedDisplayName = String(displayName || name || "").trim();
 
@@ -74,6 +74,7 @@ const createServiceCategory = async (req, res) => {
     const category = new ServiceCategory({
       name: normalizedName,
       displayName: resolvedDisplayName,
+      order: Number.isFinite(Number(order)) ? Number(order) : 0,
     });
 
     await category.save();

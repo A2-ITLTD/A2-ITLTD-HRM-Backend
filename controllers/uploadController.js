@@ -27,8 +27,10 @@ const CLOUDINARY_FOLDERS = {
   services: "a2it/services",
   users: "a2it/users",
   clients: "a2it/clients",
+  leadership: "a2it/leadership",
   gallery: "a2it/gallery",
   settings: "a2it/settings",
+  pages: "a2it/pages",
   general: "a2it/general",
 };
 
@@ -110,7 +112,9 @@ const uploadBlogImage = uploadToFixedFolder("blogs", "blog");
 const uploadPortfolioImage = uploadToFixedFolder("portfolio", "portfolio");
 const uploadServiceImage = uploadToFixedFolder("services", "service");
 const uploadClientLogoImage = uploadToFixedFolder("clients", "client logo");
+const uploadLeadershipImage = uploadToFixedFolder("leadership", "team member");
 const uploadSettingsImage = uploadToFixedFolder("settings", "site settings");
+const uploadPageImage = uploadToFixedFolder("pages", "page image");
 
 const listPortfolioResources = async (req, res) => {
   try {
@@ -174,6 +178,71 @@ const listMediaResources = async (req, res) => {
     return res
       .status(500)
       .json({ success: false, error: "Failed to list media resources" });
+  }
+};
+
+const listDocumentResources = async (req, res) => {
+  try {
+    const prefix = String(req.query.folder || "a2it/").trim() || "a2it/";
+    const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60;
+
+    const fetchForType = async (type) => {
+      try {
+        const result = await cloudinary.api.resources({
+          type,
+          resource_type: "raw",
+          prefix,
+          max_results: 500,
+        });
+        return result.resources || [];
+      } catch (error) {
+        console.error(`Failed to list ${type} raw resources:`, error.message);
+        return [];
+      }
+    };
+
+    const [uploads, authenticated] = await Promise.all([
+      fetchForType("upload"),
+      fetchForType("authenticated"),
+    ]);
+
+    const resources = [...uploads, ...authenticated]
+      .map((resource) => {
+        const isAuthenticated = resource.type === "authenticated";
+        const url = isAuthenticated
+          ? cloudinary.utils.private_download_url(
+              resource.public_id,
+              resource.format,
+              {
+                resource_type: "raw",
+                type: "authenticated",
+                expires_at: expiresAt,
+              },
+            )
+          : resource.secure_url;
+
+        return {
+          ...resource,
+          secure_url: url,
+          signedUrl: url,
+          isAuthenticated,
+        };
+      })
+      .sort((a, b) =>
+        String(b.created_at || "").localeCompare(String(a.created_at || "")),
+      );
+
+    return res.json({
+      success: true,
+      resources,
+      items: resources,
+      next_cursor: null,
+    });
+  } catch (error) {
+    console.error("Error listing document resources:", error);
+    return res
+      .status(500)
+      .json({ success: false, error: "Failed to list documents" });
   }
 };
 
@@ -280,9 +349,12 @@ module.exports = {
   uploadPortfolioImage,
   uploadServiceImage,
   uploadClientLogoImage,
+  uploadLeadershipImage,
   uploadSettingsImage,
+  uploadPageImage,
   listPortfolioResources,
   listMediaResources,
+  listDocumentResources,
   listPublicGalleryResources,
   deletePortfolioResource,
 };

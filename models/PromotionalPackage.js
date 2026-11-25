@@ -23,6 +23,10 @@ const promotionalPackageSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    ribbon: {
+      type: String,
+      default: "",
+    },
     color: {
       type: String,
       default: "green",

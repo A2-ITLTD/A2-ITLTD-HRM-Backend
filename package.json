@@ -13,8 +13,12 @@
     "seed:track-records": "node scripts/seedTrackRecords.js",
     "seed:portfolio": "node scripts/seedPortfolioFromFrontend.js",
     "seed:hrm-admin": "node hrm/seed/adminSeed.js",
+    "seed:dashboard-admin": "node scripts/seedDashboardAdmin.js",
+    "seed:service-taxonomy": "node scripts/seedServiceTaxonomy.js",
+    "seed:leaders": "node scripts/seedLeaders.js",
     "migrate:hrm": "node scripts/migrate-hrm-data.js",
-    "migrate:hrm-images": "node scripts/migrate-hrm-cloudinary.js"
+    "migrate:hrm-images": "node scripts/migrate-hrm-cloudinary.js",
+    "migrate:service-menu": "node scripts/updateServiceMenuCategories.js"
   },
   "keywords": [],
   "author": "",

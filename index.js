@@ -18,15 +18,19 @@ const promotionalProjectsRoutes = require("./routes/promotionalProjects");
 const promotionalProjectCategoriesRoutes = require("./routes/promotionalProjectCategories");
 const promotionalPackagesRoutes = require("./routes/promotionalPackages");
 const solutionsRoutes = require("./routes/solutions");
+const solutionGroupsRoutes = require("./routes/solutionGroups");
 const employeesRoutes = require("./routes/employees");
 const rolesRoutes = require("./routes/roles");
 const blogRoutes = require("./routes/blog");
 const uploadRoutes = require("./routes/upload");
 const galleryRoutes = require("./routes/gallery");
 const clientLogosRoutes = require("./routes/clientLogos");
+const leadersRoutes = require("./routes/leaders");
 const trackRecordsRoutes = require("./routes/trackRecords");
 const siteSettingsRoutes = require("./routes/siteSettings");
+const pageImagesRoutes = require("./routes/pageImages");
 const careerApplicationsRoutes = require("./routes/careerApplications");
+const jobsRoutes = require("./routes/jobs");
 
 // HRM module (merged) — everything under /api/v1
 const hrmRoutes = require("./hrm/routes/api");
@@ -47,7 +51,7 @@ app.use(
       "https://a2it-dashboard-backend.vercel.app",
       "https://marvelous-longma-1f45a1.netlify.app",
     ],
-    methods: ["POST", "GET", "PUT", "DELETE", "OPTIONS"],
+    methods: ["POST", "GET", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
@@ -723,6 +727,7 @@ app.use(
 );
 app.use("/api/promotional-packages", promotionalPackagesRoutes);
 app.use("/api/solutions", solutionsRoutes);
+app.use("/api/solution-groups", solutionGroupsRoutes);
 
 // Employee routes (public + admin)
 app.use("/api/employees", employeesRoutes);
@@ -739,14 +744,19 @@ app.use("/api/gallery", galleryRoutes);
 // Client showcase logo routes
 app.use("/api/client-logos", clientLogosRoutes);
 
+// Public leadership team
+app.use("/api/leaders", leadersRoutes);
+
 // Editable company track records shown across public pages
 app.use("/api/track-records", trackRecordsRoutes);
 
 // Site-wide settings (logo, favicon, contact info, social links)
 app.use("/api/site-settings", siteSettingsRoutes);
+app.use("/api/page-images", pageImagesRoutes);
 
 // Career applications are stored in MongoDB; CV files use authenticated Cloudinary storage.
 app.use("/api/career-applications", careerApplicationsRoutes);
+app.use("/api/jobs", jobsRoutes);
 
 // ============================================
 // HRM API Routes (merged HRM system)

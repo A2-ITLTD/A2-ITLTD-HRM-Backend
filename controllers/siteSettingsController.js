@@ -38,6 +38,7 @@ const updateSiteSettings = async (req, res) => {
       latitude,
       longitude,
       social,
+      showPackagesOnHomepage,
     } = req.body;
 
     if (siteName !== undefined) settings.siteName = siteName;
@@ -69,6 +70,10 @@ const updateSiteSettings = async (req, res) => {
         });
       }
       settings.longitude = value;
+    }
+
+    if (showPackagesOnHomepage !== undefined) {
+      settings.showPackagesOnHomepage = Boolean(showPackagesOnHomepage);
     }
 
     if (social && typeof social === "object") {

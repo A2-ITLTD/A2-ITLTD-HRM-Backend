@@ -97,6 +97,7 @@ const createService = async (req, res) => {
       image,
       order,
       isActive,
+      showInMenu,
     } = req.body;
 
     const normalizedPath = normalizePath(path);
@@ -127,6 +128,7 @@ const createService = async (req, res) => {
       image: image || "",
       order: Number.isFinite(Number(order)) ? Number(order) : 0,
       isActive: isActive !== undefined ? isActive : true,
+      showInMenu: showInMenu !== undefined ? showInMenu : true,
     });
 
     await newService.save();
@@ -160,6 +162,7 @@ const updateService = async (req, res) => {
       image,
       order,
       isActive,
+      showInMenu,
     } = req.body;
 
     const service = await Service.findById(id);
@@ -205,6 +208,7 @@ const updateService = async (req, res) => {
     if (image !== undefined) service.image = image;
     if (order !== undefined && order !== "") service.order = Number(order);
     if (isActive !== undefined) service.isActive = isActive;
+    if (showInMenu !== undefined) service.showInMenu = showInMenu;
 
     await service.save();
 

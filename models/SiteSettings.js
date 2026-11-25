@@ -54,6 +54,8 @@ const siteSettingsSchema = new mongoose.Schema(
       youtube: { type: String, trim: true, default: "" },
     },
 
+    showPackagesOnHomepage: { type: Boolean, default: false },
+
     // Marker so we always operate on the same single document.
     singleton: { type: String, default: "main", unique: true, immutable: true },
   },

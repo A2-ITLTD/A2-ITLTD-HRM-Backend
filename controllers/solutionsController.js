@@ -12,6 +12,7 @@ const buildPayload = (body, { partial = false } = {}) => {
   const fields = [
     "groupId",
     "title",
+    "key",
     "description",
     "icon",
     "path",

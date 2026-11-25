@@ -8,9 +8,12 @@ const {
   uploadPortfolioImage,
   uploadServiceImage,
   uploadClientLogoImage,
+  uploadLeadershipImage,
   uploadSettingsImage,
+  uploadPageImage,
   listPortfolioResources,
   listMediaResources,
+  listDocumentResources,
   listPublicGalleryResources,
   deletePortfolioResource,
 } = require("../controllers/uploadController");
@@ -49,13 +52,26 @@ router.post(
   uploadClientLogoImage,
 );
 router.post(
+  "/leadership",
+  authMiddleware,
+  upload.single("image"),
+  uploadLeadershipImage,
+);
+router.post(
   "/settings",
   authMiddleware,
   upload.single("image"),
   uploadSettingsImage,
 );
+router.post(
+  "/pages",
+  authMiddleware,
+  upload.single("image"),
+  uploadPageImage,
+);
 router.get("/portfolio/list", authMiddleware, listPortfolioResources);
 router.get("/media/list", authMiddleware, listMediaResources);
+router.get("/documents/list", authMiddleware, listDocumentResources);
 // Public: powers the About page "Company Gallery" (no auth required).
 router.get("/gallery", listPublicGalleryResources);
 router.delete("/portfolio", authMiddleware, deletePortfolioResource);

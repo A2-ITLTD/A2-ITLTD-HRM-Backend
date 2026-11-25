@@ -12,6 +12,11 @@ const solutionSchema = new mongoose.Schema(
       required: [true, "Please provide a solution title"],
       trim: true,
     },
+    key: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     description: {
       type: String,
       default: "",
