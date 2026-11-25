@@ -46,6 +46,73 @@ const getAdminPortfolios = async (req, res) => {
   }
 };
 
+const FEATURED_LIMIT = 5;
+
+const getFeaturedPortfolios = async (req, res) => {
+  try {
+    const items = await Portfolio.find({ featured: true, isActive: true })
+      .sort({ featuredOrder: 1, order: 1 })
+      .limit(FEATURED_LIMIT)
+      .lean();
+
+    const projects = items.map((item) => ({
+      _id: item._id,
+      title: item.title,
+      image: item.homeImage || item.image,
+      imageAlt: item.imageAlt || item.title,
+      category: item.homeCategory || item.category?.[0] || "",
+      detail: item.homeDetail || item.description,
+      highlights: item.highlights || [],
+      link: item.link || "",
+    }));
+
+    return res.status(200).json({
+      success: true,
+      count: projects.length,
+      projects,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch featured projects",
+      error: error.message,
+    });
+  }
+};
+
+const saveFeaturedOrder = async (req, res) => {
+  try {
+    const { orderedIds } = req.body;
+
+    if (!Array.isArray(orderedIds) || orderedIds.length > FEATURED_LIMIT) {
+      return res.status(400).json({
+        success: false,
+        message: `Provide at most ${FEATURED_LIMIT} featured portfolio IDs`,
+      });
+    }
+
+    await Portfolio.bulkWrite(
+      orderedIds.map((id, index) => ({
+        updateOne: {
+          filter: { _id: id },
+          update: { $set: { featured: true, featuredOrder: index } },
+        },
+      })),
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Homepage featured order updated successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to save featured order",
+      error: error.message,
+    });
+  }
+};
+
 const createPortfolio = async (req, res) => {
   try {
     const {
@@ -66,6 +133,12 @@ const createPortfolio = async (req, res) => {
       result,
       metrics,
       featured,
+      featuredOrder,
+      homeImage,
+      imageAlt,
+      homeCategory,
+      homeDetail,
+      highlights,
     } = req.body;
 
     if (!title || !description || !category || !image) {
@@ -73,6 +146,16 @@ const createPortfolio = async (req, res) => {
         success: false,
         message: "Please provide all required fields",
       });
+    }
+
+    if (featured) {
+      const featuredCount = await Portfolio.countDocuments({ featured: true });
+      if (featuredCount >= FEATURED_LIMIT) {
+        return res.status(400).json({
+          success: false,
+          message: `Only ${FEATURED_LIMIT} projects can be featured on the homepage. Unfeature one first.`,
+        });
+      }
     }
 
     const newPortfolio = new Portfolio({
@@ -93,6 +176,12 @@ const createPortfolio = async (req, res) => {
       result: result || "",
       metrics: metrics || [],
       featured: featured || false,
+      featuredOrder: featuredOrder || 0,
+      homeImage: homeImage || "",
+      imageAlt: imageAlt || "",
+      homeCategory: homeCategory || "",
+      homeDetail: homeDetail || "",
+      highlights: highlights || [],
     });
 
     await newPortfolio.save();
@@ -132,6 +221,12 @@ const updatePortfolio = async (req, res) => {
       result,
       metrics,
       featured,
+      featuredOrder,
+      homeImage,
+      imageAlt,
+      homeCategory,
+      homeDetail,
+      highlights,
       isActive,
     } = req.body;
 
@@ -142,6 +237,16 @@ const updatePortfolio = async (req, res) => {
         success: false,
         message: "Portfolio item not found",
       });
+    }
+
+    if (featured === true && !portfolio.featured) {
+      const featuredCount = await Portfolio.countDocuments({ featured: true });
+      if (featuredCount >= FEATURED_LIMIT) {
+        return res.status(400).json({
+          success: false,
+          message: `Only ${FEATURED_LIMIT} projects can be featured on the homepage. Unfeature one first.`,
+        });
+      }
     }
 
     if (title) portfolio.title = title;
@@ -161,6 +266,12 @@ const updatePortfolio = async (req, res) => {
     if (result) portfolio.result = result;
     if (metrics) portfolio.metrics = metrics;
     if (featured !== undefined) portfolio.featured = featured;
+    if (featuredOrder !== undefined) portfolio.featuredOrder = featuredOrder;
+    if (homeImage !== undefined) portfolio.homeImage = homeImage;
+    if (imageAlt !== undefined) portfolio.imageAlt = imageAlt;
+    if (homeCategory !== undefined) portfolio.homeCategory = homeCategory;
+    if (homeDetail !== undefined) portfolio.homeDetail = homeDetail;
+    if (highlights !== undefined) portfolio.highlights = highlights;
     if (isActive !== undefined) portfolio.isActive = isActive;
 
     await portfolio.save();
@@ -244,6 +355,8 @@ const deletePortfolio = async (req, res) => {
 module.exports = {
   getPortfolios,
   getAdminPortfolios,
+  getFeaturedPortfolios,
+  saveFeaturedOrder,
   createPortfolio,
   updatePortfolio,
   reorderPortfolios,

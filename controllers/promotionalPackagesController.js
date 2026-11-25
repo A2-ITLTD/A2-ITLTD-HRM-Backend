@@ -56,6 +56,7 @@ const createPromotionalPackage = async (req, res) => {
       oldPrice,
       newPrice,
       badge,
+      ribbon,
       color,
       badgeColor,
       highlight,
@@ -76,6 +77,7 @@ const createPromotionalPackage = async (req, res) => {
       oldPrice: oldPrice || "",
       newPrice,
       badge: badge || "",
+      ribbon: ribbon || "",
       color: color || "green",
       badgeColor: badgeColor || "",
       highlight: highlight || false,
@@ -108,6 +110,7 @@ const updatePromotionalPackage = async (req, res) => {
       oldPrice,
       newPrice,
       badge,
+      ribbon,
       color,
       badgeColor,
       highlight,
@@ -128,6 +131,7 @@ const updatePromotionalPackage = async (req, res) => {
     if (oldPrice !== undefined) packageDoc.oldPrice = oldPrice;
     if (newPrice !== undefined) packageDoc.newPrice = newPrice;
     if (badge !== undefined) packageDoc.badge = badge;
+    if (ribbon !== undefined) packageDoc.ribbon = ribbon;
     if (color !== undefined) packageDoc.color = color;
     if (badgeColor !== undefined) packageDoc.badgeColor = badgeColor;
     if (highlight !== undefined) packageDoc.highlight = highlight;

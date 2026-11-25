@@ -47,6 +47,10 @@ const serviceSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    showInMenu: {
+      type: Boolean,
+      default: true,
+    },
     order: {
       type: Number,
       default: 0,

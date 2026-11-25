@@ -5,7 +5,7 @@ const connectDB = async () => {
   try {
     const mongoUri =
       process.env.MONGO_URI ||
-      "mongodb+srv://naimaa2it_db_user:LseCFqfqltKY58GW@cluster0.g3sv2kc.mongodb.net/a2it-database?appName=Cluster0";
+      "mongodb+srv://naimaa2it_db_user:IjX6XRM4ShO28KK5@cluster0.agrxoxe.mongodb.net/a2it-database?appName=Cluster0";
 
     await ensureSrvResolution(mongoUri);
 

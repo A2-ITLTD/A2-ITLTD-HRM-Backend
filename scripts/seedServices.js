@@ -7,21 +7,6 @@ const ServiceCategory = require("../models/ServiceCategory");
 // icon = react-icons name (Fa*) so the navbar keeps its original brand icons.
 const services = [
   {
-    title: "Design & Development",
-    description:
-      "Custom, high-performance websites and web apps designed and built for your business.",
-    icon: "FaLaptopCode",
-    features: [
-      "Responsive web design",
-      "Custom web application development",
-      "Performance optimization",
-    ],
-    category: "development",
-    path: "/services/design-development",
-    color: "bg-[#0066ff]",
-    order: 1,
-  },
-  {
     title: "E-Commerce",
     description:
       "Complete e-commerce solutions to sell your products online with a seamless checkout.",

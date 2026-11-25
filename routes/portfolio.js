@@ -7,6 +7,8 @@ const {
 const {
   getPortfolios,
   getAdminPortfolios,
+  getFeaturedPortfolios,
+  saveFeaturedOrder,
   createPortfolio,
   updatePortfolio,
   reorderPortfolios,
@@ -17,7 +19,16 @@ const router = express.Router();
 
 router.get("/", getPortfolios);
 
+router.get("/featured", getFeaturedPortfolios);
+
 router.get("/admin/all", authMiddleware, getAdminPortfolios);
+
+router.put(
+  "/featured/order",
+  authMiddleware,
+  requireAdminOrModerator,
+  saveFeaturedOrder,
+);
 
 router.post("/", authMiddleware, requireAdminOrModerator, createPortfolio);
 

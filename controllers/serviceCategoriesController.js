@@ -1,10 +1,12 @@
 const ServiceCategory = require("../models/ServiceCategory");
+const Service = require("../models/Service");
 
 const DEFAULT_CATEGORIES = [
   { name: "development", displayName: "Development" },
-  { name: "ecommerce", displayName: "E-Commerce" },
+  { name: "ecommerce", displayName: "eCommerce" },
   { name: "marketing", displayName: "Marketing" },
   { name: "design", displayName: "Design" },
+  { name: "systems", displayName: "Systems" },
 ];
 
 const normalizeCategory = (value) =>
@@ -17,10 +19,10 @@ const ensureDefaultCategories = async () => {
 
   if (existing.length === 0) {
     await ServiceCategory.insertMany(DEFAULT_CATEGORIES);
-    return ServiceCategory.find({ isActive: true }).sort({ displayName: 1 });
+    return ServiceCategory.find({ isActive: true }).sort({ order: 1, displayName: 1 });
   }
 
-  return ServiceCategory.find({ isActive: true }).sort({ displayName: 1 });
+  return ServiceCategory.find({ isActive: true }).sort({ order: 1, displayName: 1 });
 };
 
 const getServiceCategories = async (req, res) => {
@@ -43,7 +45,7 @@ const getServiceCategories = async (req, res) => {
 
 const createServiceCategory = async (req, res) => {
   try {
-    const { name, displayName } = req.body;
+    const { name, displayName, order } = req.body;
     const normalizedName = normalizeCategory(name);
     const resolvedDisplayName = String(displayName || name || "").trim();
 
@@ -72,6 +74,7 @@ const createServiceCategory = async (req, res) => {
     const category = new ServiceCategory({
       name: normalizedName,
       displayName: resolvedDisplayName,
+      order: Number.isFinite(Number(order)) ? Number(order) : 0,
     });
 
     await category.save();
@@ -99,6 +102,16 @@ const deleteServiceCategory = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Please provide a category name",
+      });
+    }
+
+    const assignedServices = await Service.countDocuments({
+      category: normalizedName,
+    });
+    if (assignedServices > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot delete this category. ${assignedServices} service(s) still use it.`,
       });
     }
 
