@@ -39,18 +39,18 @@ const { initHrm } = require("./hrm/bootstrap");
 const app = express();
 
 // Enhanced middleware setup
-const allowedOrigins = [
-  "http://localhost:3000",
-  "http://localhost:3001",
-  "http://localhost:3002",
-  "https://a2itltd.com",
-  "https://www.a2itltd.com",
-  "http://localhost:5000",
-  "https://a2-itltd-hrm.vercel.app",
-  "https://a2it-dashboard-backend.vercel.app",
-  "https://marvelous-longma-1f45a1.netlify.app",
-  process.env.FRONTEND_URL,
-].filter(Boolean);
+const configuredOrigins = process.env.ALLOWED_ORIGINS || process.env.FRONTEND_URL;
+const allowedOrigins = configuredOrigins
+  ? configuredOrigins
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+  : [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:3002",
+      "http://localhost:5000",
+    ];
 
 app.use(
   cors({
