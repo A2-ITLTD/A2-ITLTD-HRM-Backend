@@ -9,6 +9,8 @@ const IMAGE_FIELDS = [
   "aboutHeroPublicId",
   "aboutTeamPortrait",
   "aboutTeamPortraitPublicId",
+  "homeWhoWeAreImage",
+  "homeWhoWeAreImagePublicId",
 ];
 
 const getPageImages = async (req, res) => {

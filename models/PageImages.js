@@ -10,6 +10,8 @@ const pageImagesSchema = new mongoose.Schema(
     aboutHeroPublicId: { type: String, default: "" },
     aboutTeamPortrait: { type: String, default: "" },
     aboutTeamPortraitPublicId: { type: String, default: "" },
+    homeWhoWeAreImage: { type: String, default: "" },
+    homeWhoWeAreImagePublicId: { type: String, default: "" },
     singleton: { type: String, default: "main", unique: true, immutable: true },
   },
   { timestamps: true },
