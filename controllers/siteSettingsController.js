@@ -34,6 +34,7 @@ const updateSiteSettings = async (req, res) => {
       faviconPublicId,
       email,
       phone,
+      whatsapp,
       address,
       latitude,
       longitude,
@@ -50,6 +51,7 @@ const updateSiteSettings = async (req, res) => {
       settings.faviconPublicId = faviconPublicId;
     if (email !== undefined) settings.email = email;
     if (phone !== undefined) settings.phone = phone;
+    if (whatsapp !== undefined) settings.whatsapp = whatsapp;
     if (address !== undefined) settings.address = address;
     if (latitude !== undefined && latitude !== "") {
       const value = Number(latitude);

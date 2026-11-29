@@ -27,6 +27,7 @@ const siteSettingsSchema = new mongoose.Schema(
     // Contact
     email: { type: String, trim: true, default: "info@a2itltd.com" },
     phone: { type: String, trim: true, default: "+880 1846-937397" },
+    whatsapp: { type: String, trim: true, default: "" },
     address: {
       type: String,
       trim: true,

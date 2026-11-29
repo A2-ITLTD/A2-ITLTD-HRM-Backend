@@ -28,6 +28,7 @@ const clientLogosRoutes = require("./routes/clientLogos");
 const leadersRoutes = require("./routes/leaders");
 const trackRecordsRoutes = require("./routes/trackRecords");
 const siteSettingsRoutes = require("./routes/siteSettings");
+const chatbotFaqsRoutes = require("./routes/chatbotFaqs");
 const pageImagesRoutes = require("./routes/pageImages");
 const careerApplicationsRoutes = require("./routes/careerApplications");
 const jobsRoutes = require("./routes/jobs");
@@ -756,6 +757,7 @@ app.use("/api/track-records", trackRecordsRoutes);
 
 // Site-wide settings (logo, favicon, contact info, social links)
 app.use("/api/site-settings", siteSettingsRoutes);
+app.use("/api/chatbot-faqs", chatbotFaqsRoutes);
 app.use("/api/page-images", pageImagesRoutes);
 
 // Career applications are stored in MongoDB; CV files use authenticated Cloudinary storage.
