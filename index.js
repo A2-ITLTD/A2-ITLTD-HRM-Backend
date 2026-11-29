@@ -130,12 +130,12 @@ app.post("/api/send-email", async (req, res) => {
     });
 
     // Validate required fields
-    if (!name || !email || !phone) {
-      console.log("❌ Missing required fields:", { name, email, phone });
+    if (!name || !email) {
+      console.log("❌ Missing required fields:", { name, email });
       return res.status(400).json({
         error: "Missing required fields",
-        received: { name: !!name, email: !!email, phone: !!phone },
-        required: ["name", "email", "phone"],
+        received: { name: !!name, email: !!email },
+        required: ["name", "email"],
       });
     }
 

@@ -20,6 +20,18 @@ const upload = multer({
   },
 });
 
+const uploadMedia = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/") || file.mimetype.startsWith("video/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image or video files are allowed"));
+    }
+  },
+});
+
 const CLOUDINARY_FOLDERS = {
   employees: "a2it/employees",
   blogs: "a2it/blog/images",
@@ -107,6 +119,26 @@ const uploadToFixedFolder = (folderKey, errorLabel) => {
   };
 };
 
+const uploadGalleryMedia = async (req, res) => {
+  try {
+    if (!ensureFile(req, res)) return;
+
+    const folder = CLOUDINARY_FOLDERS.gallery;
+    const result = await uploadToCloudinary(req.file.buffer, folder);
+
+    return res.json({
+      success: true,
+      url: result.secure_url,
+      publicId: result.public_id,
+      folder,
+      resourceType: result.resource_type,
+    });
+  } catch (error) {
+    console.error("Error uploading gallery media:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
+
 const uploadEmployeeImage = uploadToFixedFolder("employees", "employee");
 const uploadBlogImage = uploadToFixedFolder("blogs", "blog");
 const uploadPortfolioImage = uploadToFixedFolder("portfolio", "portfolio");
@@ -152,7 +184,11 @@ const listMediaResources = async (req, res) => {
 
     let resources = [];
 
-    if (prefix.startsWith("a2it/blog")) {
+    if (
+      prefix.startsWith("a2it/blog") ||
+      prefix.startsWith("a2it/gallery") ||
+      prefix.startsWith("a2it/general")
+    ) {
       const [images, videos] = await Promise.all([
         fetchResources("image"),
         fetchResources("video"),
@@ -256,18 +292,23 @@ const listPublicGalleryResources = async (req, res) => {
 
     const lists = await Promise.all(
       folders.map(async (prefix) => {
-        try {
-          const result = await cloudinary.api.resources({
-            type: "upload",
-            resource_type: "image",
-            prefix,
-            max_results: 500,
-          });
-          return result.resources || [];
-        } catch (err) {
-          console.error(`Error listing ${prefix}:`, err);
-          return [];
-        }
+        const results = await Promise.all(
+          ["image", "video"].map(async (resourceType) => {
+            try {
+              const result = await cloudinary.api.resources({
+                type: "upload",
+                resource_type: resourceType,
+                prefix,
+                max_results: 500,
+              });
+              return result.resources || [];
+            } catch (err) {
+              console.error(`Error listing ${prefix} (${resourceType}):`, err);
+              return [];
+            }
+          }),
+        );
+        return results.flat();
       }),
     );
 
@@ -316,6 +357,7 @@ const listPublicGalleryResources = async (req, res) => {
 const deletePortfolioResource = async (req, res) => {
   try {
     const publicId = String(req.query.publicId || "").trim();
+    const resourceType = String(req.query.type || "image") === "video" ? "video" : "image";
 
     if (!publicId) {
       return res.status(400).json({
@@ -325,7 +367,7 @@ const deletePortfolioResource = async (req, res) => {
     }
 
     const result = await cloudinary.uploader.destroy(publicId, {
-      resource_type: "image",
+      resource_type: resourceType,
     });
 
     return res.json({
@@ -343,7 +385,9 @@ const deletePortfolioResource = async (req, res) => {
 
 module.exports = {
   upload,
+  uploadMedia,
   uploadImageByType,
+  uploadGalleryMedia,
   uploadEmployeeImage,
   uploadBlogImage,
   uploadPortfolioImage,

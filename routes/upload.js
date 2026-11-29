@@ -2,7 +2,9 @@ const express = require("express");
 const { authMiddleware } = require("../middleware/auth");
 const {
   upload,
+  uploadMedia,
   uploadImageByType,
+  uploadGalleryMedia,
   uploadEmployeeImage,
   uploadBlogImage,
   uploadPortfolioImage,
@@ -25,6 +27,12 @@ router.post(
   authMiddleware,
   upload.single("image"),
   uploadImageByType,
+);
+router.post(
+  "/gallery/media",
+  authMiddleware,
+  uploadMedia.single("image"),
+  uploadGalleryMedia,
 );
 router.post(
   "/employees",
